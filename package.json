@@ -1,0 +1,38 @@
+{
+  "name": "desktop-pet",
+  "version": "1.0.0",
+  "description": "桌面宠物挂件 - AI 聊天伴侣",
+  "author": "DesktopPet",
+  "main": "dist/main/index.js",
+  "scripts": {
+    "dev": "concurrently -k \"npm run dev:renderer\" \"npm run dev:main\"",
+    "dev:renderer": "vite --config vite.renderer.config.ts",
+    "dev:main": "npm run build:main && wait-on http://localhost:8080/pet/index.html && electron . --dev",
+    "build:main": "node scripts/build-main.js",
+    "build:preload": "node scripts/build-preload.js",
+    "build:renderer": "vite build --config vite.renderer.config.ts",
+    "build": "npm run build:main && npm run build:preload && npm run build:renderer",
+    "pack": "npm run build && electron-builder --win portable",
+    "dist": "npm run build && electron-builder --win"
+  },
+  "dependencies": {
+    "dexie": "^4.0.1",
+    "electron-store": "^8.2.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@types/uuid": "^9.0.8",
+    "@vitejs/plugin-react": "^4.3.1",
+    "concurrently": "^8.2.2",
+    "electron": "^31.3.1",
+    "electron-builder": "^24.13.3",
+    "esbuild": "^0.23.0",
+    "typescript": "^5.5.4",
+    "vite": "^5.4.0",
+    "wait-on": "^7.2.0"
+  }
+}

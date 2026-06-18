@@ -1,0 +1,232 @@
+/* Pet Window Styles */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  /* Window starts click-through; hovering the pet toggles it off */
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+}
+
+.pet-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  position: relative;
+}
+
+/* --- Speech bubble ---
+   Window is 140×180 and the pet is bottom-aligned, so every state's head sits
+   at a different height. The bubble is anchored to the window (its parent), so
+   each state needs its own `top` — that's why a single shared value looked
+   "too close" in one state and "too far" in another. Tune each state below. */
+.speech-bubble {
+  position: absolute;
+  max-width: 132px;
+  width: max-content;
+  padding: 5px 9px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.97);
+  color: #444;
+  font-size: 10px;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 6;
+  /* fallback (overridden per state) */
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.speech-bubble.visible { opacity: 1; }
+
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  margin-left: -5px;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid rgba(255, 255, 255, 0.97);
+}
+
+/* Working: tall desk-card (178px), head is upper-middle → bubble pinned to top. */
+.speech-bubble.pet-working { top: 2px; left: 50%; transform: translateX(-50%); }
+
+/* Playing: short sitting bear (118px), head ~mid → bubble lower than working. */
+.speech-bubble.pet-playing { top: 40px; left: 50%; transform: translateX(-50%); }
+
+/* Sleeping & napping: bear lies low → bubble to the upper-LEFT so it clears the
+   floating zzZ on the upper-right (they used to overlap). */
+.speech-bubble.pet-sleeping,
+.speech-bubble.pet-napping {
+  top: 64px;
+  left: 2px;
+  right: auto;
+  transform: none;
+  max-width: 88px;
+  text-align: left;
+}
+.speech-bubble.pet-sleeping::after,
+.speech-bubble.pet-napping::after { left: 16px; margin-left: 0; }
+
+/* --- Pet character (drag + hover target) --- */
+.pet-character {
+  width: 128px;
+  height: 118px;
+  pointer-events: auto;
+  cursor: grab;
+  transition: transform 0.12s ease;
+}
+
+/* Working state shows a taller "at the desk" card instead of a sticker. */
+.pet-character.pet-working {
+  width: 132px;
+  height: 178px;
+}
+
+.work-card {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.work-img {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+}
+
+.pet-character:active {
+  cursor: grabbing;
+}
+
+.pet-character.dragging {
+  transform: scale(1.05);
+}
+
+.pet-character.clicked {
+  animation: hop 0.5s ease;
+}
+
+@keyframes hop {
+  0%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-12px); }
+  55% { transform: translateY(-4px); }
+  75% { transform: translateY(-8px); }
+}
+
+/* Startled awake (sleep/nap click): a quick jolt + shake */
+.pet-character.startled {
+  animation: startle 0.6s ease;
+}
+
+@keyframes startle {
+  0% { transform: translateX(0) scale(1); }
+  15% { transform: translateX(-3px) scale(1.04); }
+  30% { transform: translateX(4px) scale(1.04); }
+  45% { transform: translateX(-3px) scale(1.02); }
+  60% { transform: translateX(3px) scale(1.02); }
+  80% { transform: translateX(-1px) scale(1); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+/* Layer 1: breathing (scale) */
+.pet-breathe {
+  width: 100%;
+  height: 100%;
+  animation: breathing 3.6s ease-in-out infinite;
+}
+
+@keyframes breathing {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
+
+/* Per-state breathing tempo: slow & deep asleep, livelier when playing. */
+.pet-character.pet-sleeping .pet-breathe { animation-duration: 6s; }
+.pet-character.pet-napping .pet-breathe { animation-duration: 5s; }
+.pet-character.pet-playing .pet-breathe { animation-duration: 2.6s; }
+
+/* Floating "zzZ" — upper-RIGHT of a sleeping pet, clear of the bubble on the
+   left. Kept inside the 180px-tall window so it isn't clipped (was top:-14px). */
+.sleep-z {
+  position: absolute;
+  top: 84px;
+  right: 20px;
+  left: auto;
+  width: 34px;
+  height: 44px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.sleep-z .z {
+  position: absolute;
+  font-weight: 700;
+  color: rgba(120, 160, 220, 0.9);
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+  opacity: 0;
+  animation: floatZ 3.2s ease-in-out infinite;
+}
+
+/* Diagonal up-right stagger: small z bottom-left → big Z top-right. */
+.sleep-z .z1 { font-size: 12px; left: 0;  top: 22px; animation-delay: 0s; }
+.sleep-z .z2 { font-size: 15px; left: 10px; top: 10px; animation-delay: 1.05s; }
+.sleep-z .z3 { font-size: 19px; left: 21px; top: -2px; animation-delay: 2.1s; }
+
+@keyframes floatZ {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.7); }
+  25% { opacity: 1; }
+  70% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(10px, -24px) scale(1.1); }
+}
+
+/* Transparent wrapper — images now have transparent backgrounds */
+.pet-card {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+
+/* Pet image — frames switched by JS for real typing+blink animation.
+   drop-shadow hugs the bear's silhouette so it still reads as a sticker. */
+.pet-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+  /* Glide between walk-break steps; ease-in-out sells the up/down bob */
+  transition: transform 0.22s ease-in-out;
+}

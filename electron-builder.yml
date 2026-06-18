@@ -1,0 +1,35 @@
+appId: com.desktop-pet.app
+productName: Desktop Pet
+
+directories:
+  output: dist/release
+  buildResources: resources
+
+files:
+  - dist/main/**/*
+  - dist/preload/**/*
+  - dist/renderer/**/*
+  - resources/**/*
+
+win:
+  target:
+    - target: portable
+      arch:
+        - x64
+  icon: resources/icon.ico
+  sign: null
+  signAndEditExecutable: false
+
+portable:
+  artifactName: ${productName}-${version}-Portable.exe
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  artifactName: ${productName}-${version}-Setup.exe
+
+electronDownload:
+  mirror: https://npmmirror.com/mirrors/electron/
